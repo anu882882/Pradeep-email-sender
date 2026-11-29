@@ -16,9 +16,8 @@ if not app.secret_key:
     raise RuntimeError("Set SESSION_SECRET in environment variables.")
 
 LOGIN_PASSWORD = os.environ.get("LOGIN_PASSWORD", "")
-
 MAX_RECIPIENTS = 25
-SEND_DELAY_SECONDS = 30
+SEND_DELAY_SECONDS = 1
 
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
@@ -54,7 +53,6 @@ def login():
             session.clear()
             session["authenticated"] = True
             return redirect(url_for("home"))
-
         error = "Incorrect password. Please try again."
 
     return render_template("login.html", error=error)
@@ -130,7 +128,6 @@ def send():
         ), 400
 
     invalid = [email for email in recipients if not valid_email(email)]
-
     if invalid:
         return jsonify(
             message="Invalid recipient email address.",
@@ -140,8 +137,6 @@ def send():
     sent = 0
     failed = []
 
-    total = len(recipients)
-
     for index, email in enumerate(recipients):
         try:
             send_email(
@@ -149,20 +144,15 @@ def send():
                 subject, body, is_html
             )
             sent += 1
-
         except Exception:
             failed.append(email)
 
-        # Wait 30 seconds between attempts, not after the last one.
-        if index < total - 1:
+        if index < len(recipients) - 1:
             time.sleep(SEND_DELAY_SECONDS)
 
     return jsonify(
-        message=(
-            f"Finished. SMTP accepted {sent} message(s); "
-            f"{len(failed)} failed."
-        ),
-        total=total,
+        message=f"Finished. SMTP accepted {sent} message(s); {len(failed)} failed.",
+        total=len(recipients),
         sent=sent,
         failed=len(failed),
         failed_recipients=failed
