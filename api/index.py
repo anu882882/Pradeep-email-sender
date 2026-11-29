@@ -2,8 +2,8 @@
 import os
 import re
 import ssl
-import smtplib
 import time
+import smtplib
 from email.message import EmailMessage
 from email.utils import formataddr
 
@@ -53,6 +53,7 @@ def login():
             session.clear()
             session["authenticated"] = True
             return redirect(url_for("home"))
+
         error = "Incorrect password. Please try again."
 
     return render_template("login.html", error=error)
@@ -64,7 +65,7 @@ def logout():
     return redirect(url_for("login"))
 
 
-def send_email(recipient, sender, gmail, password, subject, body, is_html):
+def create_message(recipient, sender, gmail, subject, body, is_html):
     personalized = body.replace("{{email}}", recipient)
     personalized = personalized.replace("{{name}}", recipient.split("@")[0])
 
@@ -79,14 +80,7 @@ def send_email(recipient, sender, gmail, password, subject, body, is_html):
     else:
         message.set_content(personalized)
 
-    with smtplib.SMTP_SSL(
-        "smtp.gmail.com",
-        465,
-        context=ssl.create_default_context(),
-        timeout=30
-    ) as server:
-        server.login(gmail, password)
-        server.send_message(message)
+    return message
 
 
 @app.route("/send", methods=["POST"])
@@ -102,7 +96,7 @@ def send():
     subject = str(data.get("subject", "")).strip()
     body = str(data.get("message", ""))
     is_html = bool(data.get("is_html"))
-    consent = bool(data.get("consent_confirmed"))
+    consent = data.get("consent_confirmed") is True
 
     if not all([sender, gmail, password, subject, body]):
         return jsonify(message="Please complete all email fields."), 400
@@ -128,6 +122,7 @@ def send():
         ), 400
 
     invalid = [email for email in recipients if not valid_email(email)]
+
     if invalid:
         return jsonify(
             message="Invalid recipient email address.",
@@ -137,18 +132,38 @@ def send():
     sent = 0
     failed = []
 
-    for index, email in enumerate(recipients):
-        try:
-            send_email(
-                email, sender, gmail, password,
-                subject, body, is_html
-            )
-            sent += 1
-        except Exception:
-            failed.append(email)
+    try:
+        with smtplib.SMTP_SSL(
+            "smtp.gmail.com",
+            465,
+            context=ssl.create_default_context(),
+            timeout=30
+        ) as server:
 
-        if index < len(recipients) - 1:
-            time.sleep(SEND_DELAY_SECONDS)
+            server.login(gmail, password)
+
+            for index, recipient in enumerate(recipients):
+                try:
+                    message = create_message(
+                        recipient, sender, gmail, subject, body, is_html
+                    )
+                    server.send_message(message)
+                    sent += 1
+
+                except Exception:
+                    failed.append(recipient)
+
+                if index < len(recipients) - 1:
+                    time.sleep(SEND_DELAY_SECONDS)
+
+    except Exception:
+        return jsonify(
+            message="SMTP connection failed. Check Gmail and App Password.",
+            total=len(recipients),
+            sent=sent,
+            failed=len(recipients) - sent,
+            failed_recipients=recipients[sent:]
+        ), 502
 
     return jsonify(
         message=f"Finished. SMTP accepted {sent} message(s); {len(failed)} failed.",
