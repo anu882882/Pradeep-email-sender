@@ -3,9 +3,9 @@ import os
 import re
 import ssl
 import smtplib
+import time
 from email.message import EmailMessage
 from email.utils import formataddr
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify
 
@@ -16,8 +16,9 @@ if not app.secret_key:
     raise RuntimeError("Set SESSION_SECRET in environment variables.")
 
 LOGIN_PASSWORD = os.environ.get("LOGIN_PASSWORD", "")
+
 MAX_RECIPIENTS = 25
-MAX_PARALLEL_SENDS = 5
+SEND_DELAY_SECONDS = 30
 
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
@@ -53,6 +54,7 @@ def login():
             session.clear()
             session["authenticated"] = True
             return redirect(url_for("home"))
+
         error = "Incorrect password. Please try again."
 
     return render_template("login.html", error=error)
@@ -123,32 +125,44 @@ def send():
         return jsonify(message="Enter recipient email addresses."), 400
 
     if len(recipients) > MAX_RECIPIENTS:
-        return jsonify(message=f"Maximum {MAX_RECIPIENTS} recipients per request."), 400
+        return jsonify(
+            message=f"Maximum {MAX_RECIPIENTS} recipients per request."
+        ), 400
 
     invalid = [email for email in recipients if not valid_email(email)]
+
     if invalid:
-        return jsonify(message="Invalid recipient email address.", invalid_recipients=invalid), 400
+        return jsonify(
+            message="Invalid recipient email address.",
+            invalid_recipients=invalid
+        ), 400
 
     sent = 0
     failed = []
 
-    with ThreadPoolExecutor(max_workers=MAX_PARALLEL_SENDS) as executor:
-        tasks = {
-            executor.submit(
-                send_email, email, sender, gmail, password, subject, body, is_html
-            ): email for email in recipients
-        }
+    total = len(recipients)
 
-        for task in as_completed(tasks):
-            try:
-                task.result()
-                sent += 1
-            except Exception:
-                failed.append(tasks[task])
+    for index, email in enumerate(recipients):
+        try:
+            send_email(
+                email, sender, gmail, password,
+                subject, body, is_html
+            )
+            sent += 1
+
+        except Exception:
+            failed.append(email)
+
+        # Wait 30 seconds between attempts, not after the last one.
+        if index < total - 1:
+            time.sleep(SEND_DELAY_SECONDS)
 
     return jsonify(
-        message=f"Finished. SMTP accepted {sent} message(s); {len(failed)} failed.",
-        total=len(recipients),
+        message=(
+            f"Finished. SMTP accepted {sent} message(s); "
+            f"{len(failed)} failed."
+        ),
+        total=total,
         sent=sent,
         failed=len(failed),
         failed_recipients=failed
@@ -161,4 +175,7 @@ def health():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000))
+    )
