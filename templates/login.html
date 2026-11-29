@@ -8,30 +8,26 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body class="login-page">
+    <main class="login-card">
+        <div class="login-logo">✉</div>
+        <h1>Welcome Back</h1>
+        <p>Login to your email dashboard</p>
 
-<main class="login-card">
-    <div class="header-logo login-logo">M</div>
-    <div class="eyebrow">MAIL OPERATIONS</div>
-    <h1>Welcome back</h1>
-    <p>Login to continue to your workspace.</p>
+        {% if error %}
+            <div class="error-message">{{ error }}</div>
+        {% endif %}
 
-    {% if error %}
-    <div class="login-error">{{ error }}</div>
-    {% endif %}
-
-    <form method="POST" action="{{ url_for('login') }}">
-        <label for="password">Workspace Password</label>
-        <input
-            id="password"
-            name="password"
-            type="password"
-            placeholder="Enter your password"
-            autocomplete="current-password"
-            required
-        >
-        <button type="submit" class="login-submit-button">Login</button>
-    </form>
-</main>
-
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="field">
+                <label for="password">Login Password</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Enter your password" required autofocus>
+            </div>
+            <button type="submit" class="send-btn login-submit">
+                <span>Login</span>
+                <span>→</span>
+            </button>
+        </form>
+    </main>
 </body>
 </html>
