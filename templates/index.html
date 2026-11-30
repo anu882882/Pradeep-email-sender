@@ -108,8 +108,8 @@
                     <div class="speed-card">
                         <div class="speed-icon">◷</div>
                         <div>
-                            <strong>Sending interval</strong>
-                            <span>Sequential sending · 1-second gap</span>
+                            <strong>Sending speed</strong>
+                            <span>Up to 2 emails per second · Sequential</span>
                         </div>
                     </div>
 
@@ -166,25 +166,23 @@
         form.addEventListener("submit", async function(event) {
             event.preventDefault();
 
-            const recipients = document.getElementById("recipients").value.trim();
-
             const payload = {
                 sender_name: document.getElementById("sender_name").value.trim(),
                 gmail: document.getElementById("gmail").value.trim(),
                 app_password: document.getElementById("app_password").value,
                 subject: document.getElementById("subject").value.trim(),
                 message: document.getElementById("message").value,
-                recipients: recipients,
+                recipients: document.getElementById("recipients").value.trim(),
                 is_html: document.getElementById("is_html").checked,
                 consent_confirmed: document.getElementById("consent_confirmed").checked
             };
 
             sendBtn.disabled = true;
             sendBtn.innerHTML = "<span>Sending...</span><span>◷</span>";
+            resultPanel.classList.add("visible");
+
             document.getElementById("resultMessage").textContent =
                 "Sending request. Please keep this page open.";
-
-            resultPanel.classList.add("visible");
 
             try {
                 const response = await fetch("/send", {
