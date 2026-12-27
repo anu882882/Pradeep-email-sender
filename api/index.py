@@ -17,7 +17,7 @@ if not app.secret_key:
 
 LOGIN_PASSWORD = os.environ.get("LOGIN_PASSWORD", "")
 MAX_RECIPIENTS = 25
-SEND_INTERVAL_SECONDS = 0.5
+SEND_INTERVAL_SECONDS = 1 / 3
 
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
@@ -131,6 +131,7 @@ def send():
 
     sent = 0
     failed = []
+    processed = 0
     smtp_error = None
 
     try:
@@ -154,23 +155,18 @@ def send():
                 except Exception:
                     failed.append(recipient)
 
+                processed += 1
+
                 if index < len(recipients) - 1:
                     time.sleep(SEND_INTERVAL_SECONDS)
 
     except Exception as error:
         smtp_error = str(error)
-        remaining = [
-            email for email in recipients
-            if email not in failed
-        ]
-
-        # Do not retry automatically: the SMTP server may have
-        # accepted a message before the connection failed.
-        failed.extend(remaining)
+        failed.extend(recipients[processed:])
 
     if smtp_error:
         return jsonify(
-            message="SMTP connection failed. Check Gmail, App Password and deployment logs.",
+            message="SMTP connection failed. Check Gmail and App Password.",
             total=len(recipients),
             sent=sent,
             failed=len(failed),
