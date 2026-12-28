@@ -4,31 +4,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Bulk Email Sender</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Login — Mail Sender</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body class="login-page">
+
     <main class="login-card">
-        <div class="login-logo">✉</div>
+
+        <div class="login-brand-icon">M</div>
+
         <h1>Welcome Back</h1>
-        <p>Login to your email dashboard</p>
+        <p class="login-subtitle">Sign in to access your email dashboard.</p>
 
         {% if error %}
-            <div class="error-message">{{ error }}</div>
+        <div class="login-error" role="alert">{{ error }}</div>
         {% endif %}
 
         <form method="POST" action="{{ url_for('login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
             <div class="field">
                 <label for="password">Login Password</label>
-                <input type="password" id="password" name="password"
-                       placeholder="Enter your password" required autofocus>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                    autofocus
+                >
             </div>
 
-            <button type="submit" class="send-btn login-submit">
-                <span>Login</span>
-                <span>→</span>
-            </button>
+            <button type="submit" class="login-btn">Login <span>→</span></button>
         </form>
+
+        <div class="login-security">
+            <span>🔒</span>
+            Secure dashboard access
+        </div>
+
     </main>
+
 </body>
 </html>
