@@ -1,181 +1,644 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Bulk Email Sender</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app-shell">
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <div>
+                <h1>Mail Sender</h1>
+                <p>Bulk email dashboard</p>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <span class="status-indicator">
+                <span></span> System ready
+            </span>
+
+            <form action="{{ url_for('logout') }}" method="POST" id="logoutForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="logout-btn" type="submit">Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="main-content">
+
+        <section class="welcome-row">
+            <div>
+                <h2>Email Campaign</h2>
+                <p>Prepare and send emails to your opted-in recipients.</p>
+            </div>
+
+            <div class="speed-label">
+                <span class="speed-dot"></span>
+                Up to 3 emails per second · Sequential
+            </div>
+        </section>
+
+        <form id="emailForm" autocomplete="off">
+
+            <div class="dashboard-grid">
+
+                <!-- SENDER DETAILS -->
+
+                <section class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Sender Details</h3>
+                            <p>Configure your Gmail account.</p>
+                        </div>
+                        <span class="step-number">01</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="sender_name">Sender Name</label>
+                        <input
+                            id="sender_name"
+                            name="sender_name"
+                            type="text"
+                            placeholder="Your name or business"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="sender_email">Gmail Address</label>
+                        <input
+                            id="sender_email"
+                            name="sender_email"
+                            type="email"
+                            placeholder="you@gmail.com"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="app_password">Gmail App Password</label>
+                        <input
+                            id="app_password"
+                            name="app_password"
+                            type="password"
+                            placeholder="Enter your App Password"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <p class="hint">
+                            Use a Google App Password, not your regular Gmail password.
+                        </p>
+                    </div>
+
+                    <div class="security-note">
+                        <span class="security-icon">盾</span>
+                        <span>
+                            Your credentials are used for this request and are not saved in the dashboard.
+                        </span>
+                    </div>
+
+                    <div class="panel-divider"></div>
+
+                    <div class="panel-heading recipient-heading">
+                        <div>
+                            <h3>Recipients</h3>
+                            <p>Enter one email address per line.</p>
+                        </div>
+                        <span class="limit-label">Max 25</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="recipients">Recipient Email Addresses</label>
+
+                        <textarea
+                            id="recipients"
+                            name="recipients"
+                            rows="7"
+                            placeholder="customer1@example.com&#10;customer2@example.com&#10;customer3@example.com"
+                            required
+                        ></textarea>
+
+                        <div class="field-footer">
+                            <span class="hint">
+                                Separate addresses with lines, commas or semicolons.
+                            </span>
+                            <span class="counter" id="recipientCount">0 / 25</span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- COMPOSE MESSAGE -->
+
+                <section class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Compose Message</h3>
+                            <p>Write your email content.</p>
+                        </div>
+                        <span class="step-number">02</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="subject">Email Subject</label>
+                        <input
+                            id="subject"
+                            name="subject"
+                            type="text"
+                            maxlength="200"
+                            placeholder="Enter email subject"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+
+                        <div class="message-label-row">
+                            <label for="body">Message Body</label>
+
+                            <label class="toggle-label">
+                                <input type="checkbox" id="isHtml">
+                                <span>HTML mode</span>
+                            </label>
+                        </div>
+
+                        <textarea
+                            id="body"
+                            name="body"
+                            class="message-box"
+                            rows="15"
+                            maxlength="50000"
+                            placeholder="Write your email message here..."
+                            required
+                        ></textarea>
+
+                        <div class="field-footer">
+                            <span class="hint">
+                                Personalization: {{ '{{name}}' }} and {{ '{{email}}' }}
+                            </span>
+                            <span class="counter" id="characterCount">0 / 50000</span>
+                        </div>
+
+                    </div>
+
+                    <div class="personalization-note">
+                        <strong>Personalization guide</strong>
+
+                        <p>
+                            <code>{{ '{{name}}' }}</code>
+                            inserts the recipient's name derived from their email address.
+                        </p>
+
+                        <p>
+                            <code>{{ '{{email}}' }}</code>
+                            inserts the recipient's email address.
+                        </p>
+                    </div>
+
+                    <label class="consent-box">
+                        <input type="checkbox" id="consent">
+                        <span>
+                            I confirm these recipients have agreed to receive these emails,
+                            and I will honor unsubscribe requests.
+                        </span>
+                    </label>
+
+                    <button type="submit" class="send-btn" id="sendBtn">
+                        <span id="sendBtnText">Send Emails</span>
+                        <span class="send-arrow">→</span>
+                    </button>
+
+                    <p class="send-note">
+                        Sending is sequential and subject to Gmail and hosting limits.
+                    </p>
+
+                </section>
+
+            </div>
+
+        </form>
+
+        <!-- SENDING RESULTS -->
+
+        <section class="results-panel" id="resultsPanel" hidden>
+
+            <div class="results-header">
+                <div>
+                    <h3>Sending Results</h3>
+                    <p id="resultMessage">Your batch results will appear here.</p>
+                </div>
+
+                <span class="result-status" id="resultStatus">Completed</span>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total</span>
+                    <strong id="totalCount">0</strong>
+                </div>
+
+                <div class="stat-card sent-stat">
+                    <span>Sent</span>
+                    <strong id="sentCount">0</strong>
+                </div>
+
+                <div class="stat-card failed-stat">
+                    <span>Failed</span>
+                    <strong id="failedCount">0</strong>
+                </div>
+
+                <div class="stat-card pending-stat">
+                    <span>Pending</span>
+                    <strong id="pendingCount">0</strong>
+                </div>
+
+            </div>
+
+            <div class="result-list" id="failedList"></div>
+
+        </section>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <footer class="footer">
+            <span>Mail Sender</span>
+            <span>
+                Use only with recipients who have consented to receive your emails.
+            </span>
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- JAVASCRIPT START -->
+
+<script>
+
 const emailForm = document.getElementById("emailForm");
 const sendBtn = document.getElementById("sendBtn");
 const sendBtnText = document.getElementById("sendBtnText");
 const recipientsInput = document.getElementById("recipients");
 const bodyInput = document.getElementById("body");
 const resultsPanel = document.getElementById("resultsPanel");
-const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+const csrfToken = document.querySelector(
+    'meta[name="csrf-token"]'
+).content;
+
+
+// RECIPIENT COUNT
 
 function getRecipientCount() {
+
     const entries = recipientsInput.value
         .split(/[\s,;]+/)
         .map(item => item.trim())
         .filter(Boolean);
 
-    return new Set(entries.map(item => item.toLowerCase())).size;
+    return new Set(
+        entries.map(item => item.toLowerCase())
+    ).size;
 }
 
+
 function updateRecipientCount() {
+
     const count = getRecipientCount();
+
     const counter = document.getElementById("recipientCount");
 
     counter.textContent = `${count} / 25`;
-    counter.classList.toggle("counter-warning", count > 25);
+
+    counter.classList.toggle(
+        "counter-warning",
+        count > 25
+    );
 }
 
+
+// CHARACTER COUNT
+
 function updateCharacterCount() {
+
     document.getElementById("characterCount").textContent =
         `${bodyInput.value.length} / 50000`;
 }
 
+
+// TOAST MESSAGE
+
 function showToast(message, isError = false) {
+
     const toast = document.getElementById("toast");
+
     toast.textContent = message;
-    toast.className = isError ? "toast show error-toast" : "toast show";
+
+    toast.className = isError
+        ? "toast show error-toast"
+        : "toast show";
 
     window.clearTimeout(showToast.timeout);
+
     showToast.timeout = window.setTimeout(() => {
+
         toast.className = "toast";
+
     }, 4000);
 }
 
+
+// SENDING BUTTON
+
 function setSending(isSending) {
+
     sendBtn.disabled = isSending;
-    sendBtn.classList.toggle("loading", isSending);
-    sendBtnText.textContent = isSending ? "Sending..." : "Send Emails";
+
+    sendBtn.classList.toggle(
+        "loading",
+        isSending
+    );
+
+    sendBtnText.textContent = isSending
+        ? "Sending..."
+        : "Send Emails";
 }
 
+
+// RESULTS
+
 function renderResults(data) {
+
     resultsPanel.hidden = false;
 
-    document.getElementById("totalCount").textContent = data.total ?? 0;
-    document.getElementById("sentCount").textContent = data.sent_count ?? 0;
-    document.getElementById("failedCount").textContent = data.failed_count ?? 0;
-    document.getElementById("pendingCount").textContent = data.pending_count ?? 0;
+    document.getElementById("totalCount").textContent =
+        data.total ?? 0;
+
+    document.getElementById("sentCount").textContent =
+        data.sent_count ?? 0;
+
+    document.getElementById("failedCount").textContent =
+        data.failed_count ?? 0;
+
+    document.getElementById("pendingCount").textContent =
+        data.pending_count ?? 0;
+
     document.getElementById("resultMessage").textContent =
         data.message || "Sending process finished.";
 
     const status = document.getElementById("resultStatus");
-    status.textContent = data.pending_count > 0 ? "Incomplete" : "Completed";
+
+    status.textContent = data.pending_count > 0
+        ? "Incomplete"
+        : "Completed";
+
     status.className = data.pending_count > 0
         ? "result-status warning-status"
         : "result-status";
 
     const failedList = document.getElementById("failedList");
+
     failedList.replaceChildren();
 
     if (data.failed && data.failed.length) {
+
         const heading = document.createElement("h4");
+
         heading.textContent = "Failed or unattempted recipients";
+
         failedList.appendChild(heading);
 
         data.failed.forEach(item => {
+
             const row = document.createElement("div");
+
             row.className = "failed-row";
 
             const email = document.createElement("span");
+
             email.textContent = item.email;
 
             const reason = document.createElement("small");
+
             reason.textContent = item.reason;
 
             row.append(email, reason);
+
             failedList.appendChild(row);
+
         });
     }
 }
 
-recipientsInput.addEventListener("input", updateRecipientCount);
-bodyInput.addEventListener("input", updateCharacterCount);
+
+// INPUT EVENTS
+
+recipientsInput.addEventListener(
+    "input",
+    updateRecipientCount
+);
+
+bodyInput.addEventListener(
+    "input",
+    updateCharacterCount
+);
+
+
+// SEND EMAILS
 
 emailForm.addEventListener("submit", async (event) => {
+
     event.preventDefault();
 
     if (getRecipientCount() > 25) {
-        showToast("Maximum 25 recipients are allowed.", true);
+
+        showToast(
+            "Maximum 25 recipients are allowed.",
+            true
+        );
+
         return;
     }
 
     if (!document.getElementById("consent").checked) {
-        showToast("Please confirm recipient consent before sending.", true);
+
+        showToast(
+            "Please confirm recipient consent before sending.",
+            true
+        );
+
         return;
     }
 
     const payload = {
+
         sender_name: document.getElementById("sender_name").value.trim(),
+
         sender_email: document.getElementById("sender_email").value.trim(),
+
         app_password: document.getElementById("app_password").value,
+
         recipients: recipientsInput.value,
+
         subject: document.getElementById("subject").value.trim(),
+
         body: bodyInput.value,
+
         is_html: document.getElementById("isHtml").checked,
+
         consent_confirmed: document.getElementById("consent").checked
+
     };
 
     setSending(true);
+
     resultsPanel.hidden = true;
 
     try {
+
         const response = await fetch("/send", {
+
             method: "POST",
+
             credentials: "same-origin",
+
             headers: {
+
                 "Content-Type": "application/json",
+
                 "X-CSRF-Token": csrfToken
+
             },
+
             body: JSON.stringify(payload)
+
         });
 
         const data = await response.json();
 
         if (response.status === 401) {
+
             window.location.href = "/login";
+
             return;
         }
 
         if (!response.ok) {
-            throw new Error(data.error || "Unable to send emails.");
+
+            throw new Error(
+                data.error || "Unable to send emails."
+            );
         }
 
         renderResults(data);
 
         if (data.failed_count || data.pending_count) {
-            showToast("Sending finished with some unsuccessful recipients.", true);
+
+            showToast(
+                "Sending finished with some unsuccessful recipients.",
+                true
+            );
+
         } else {
-            showToast("Sending process completed.");
+
+            showToast(
+                "Sending process completed."
+            );
+
         }
 
     } catch (error) {
-        showToast(error.message || "A network error occurred.", true);
+
+        showToast(
+            error.message || "A network error occurred.",
+            true
+        );
+
     } finally {
+
         setSending(false);
+
     }
+
 });
 
-document.getElementById("logoutForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
 
-    try {
-        const response = await fetch("/logout", {
-            method: "POST",
-            credentials: "same-origin",
-            headers: {
-                "X-CSRF-Token": csrfToken
+// LOGOUT
+
+document.getElementById("logoutForm").addEventListener(
+    "submit",
+    async (event) => {
+
+        event.preventDefault();
+
+        try {
+
+            const response = await fetch("/logout", {
+
+                method: "POST",
+
+                credentials: "same-origin",
+
+                headers: {
+
+                    "X-CSRF-Token": csrfToken
+
+                }
+
+            });
+
+            if (response.redirected) {
+
+                window.location.href = response.url;
+
+            } else if (response.ok) {
+
+                window.location.href = "/login";
+
+            } else {
+
+                showToast(
+                    "Unable to log out. Please try again.",
+                    true
+                );
+
             }
-        });
 
-        if (response.redirected) {
-            window.location.href = response.url;
-        } else if (response.ok) {
-            window.location.href = "/login";
-        } else {
-            showToast("Unable to log out. Please try again.", true);
+        } catch {
+
+            showToast(
+                "Network error while logging out.",
+                true
+            );
+
         }
-    } catch {
-        showToast("Network error while logging out.", true);
+
     }
-});
+);
+
+
+// INITIALIZE
 
 updateRecipientCount();
+
 updateCharacterCount();
+
+</script>
+
+<!-- JAVASCRIPT END -->
+
+</body>
+</html>
