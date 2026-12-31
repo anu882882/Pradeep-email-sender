@@ -240,9 +240,12 @@ button {
 }
 
 .field textarea {
-    min-height: 110px;
+    min-height: 100px;
     line-height: 1.6;
-    resize: vertical;
+    resize: both;
+    max-width: 100%;
+    min-width: 100px;
+    overflow: auto;
 }
 
 .field input:focus,
@@ -344,7 +347,7 @@ button {
 }
 
 .message-box {
-    min-height: 270px !important;
+    min-height: 100px !important;
 }
 
 .personalization-note {
@@ -645,6 +648,7 @@ button {
 }
 
 @media (max-width: 850px) {
+
     .dashboard-grid {
         grid-template-columns: 1fr;
     }
@@ -652,9 +656,14 @@ button {
     .main-content {
         width: 94%;
     }
+
+    .field textarea {
+        max-width: 100%;
+    }
 }
 
 @media (max-width: 560px) {
+
     .topbar {
         padding: 13px 4%;
     }
