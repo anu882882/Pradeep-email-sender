@@ -101,26 +101,14 @@
                         </p>
                     </div>
 
-                    <div class="security-note">
-                        <span class="security-icon">盾</span>
-                        <span>
-                            Your credentials are used for this request and are not saved in the dashboard.
-                        </span>
-                    </div>
-
                     <div class="panel-divider"></div>
 
-                    <!-- MESSAGE BODY: HEADING REMOVED -->
+                    <!-- MESSAGE BODY -->
 
                     <div class="field">
 
                         <div class="message-label-row">
                             <label for="body">Message Body</label>
-
-                            <label class="toggle-label">
-                                <input type="checkbox" id="isHtml">
-                                <span>HTML mode</span>
-                            </label>
                         </div>
 
                         <textarea
@@ -183,8 +171,6 @@
                     </div>
 
                     <div class="panel-divider"></div>
-
-                    <!-- RECIPIENTS -->
 
                     <div class="panel-heading recipient-heading">
                         <div>
@@ -499,8 +485,6 @@ emailForm.addEventListener("submit", async (event) => {
         subject: document.getElementById("subject").value.trim(),
 
         body: bodyInput.value,
-
-        is_html: document.getElementById("isHtml").checked,
 
         consent_confirmed: document.getElementById("consent").checked
 
