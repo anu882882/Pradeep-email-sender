@@ -51,7 +51,7 @@
 
             <div class="dashboard-grid">
 
-                <!-- SENDER DETAILS -->
+                <!-- LEFT PANEL: SENDER DETAILS + MESSAGE BODY -->
 
                 <section class="panel">
 
@@ -110,57 +110,14 @@
 
                     <div class="panel-divider"></div>
 
+                    <!-- MESSAGE BODY MOVED HERE -->
+
                     <div class="panel-heading recipient-heading">
                         <div>
-                            <h3>Recipients</h3>
-                            <p>Enter one email address per line.</p>
-                        </div>
-                        <span class="limit-label">Max 25</span>
-                    </div>
-
-                    <div class="field">
-                        <label for="recipients">Recipient Email Addresses</label>
-
-                        <textarea
-                            id="recipients"
-                            name="recipients"
-                            rows="7"
-                            placeholder="customer1@example.com&#10;customer2@example.com&#10;customer3@example.com"
-                            required
-                        ></textarea>
-
-                        <div class="field-footer">
-                            <span class="hint">
-                                Separate addresses with lines, commas or semicolons.
-                            </span>
-                            <span class="counter" id="recipientCount">0 / 25</span>
-                        </div>
-                    </div>
-
-                </section>
-
-                <!-- COMPOSE MESSAGE -->
-
-                <section class="panel">
-
-                    <div class="panel-heading">
-                        <div>
-                            <h3>Compose Message</h3>
+                            <h3>Message Body</h3>
                             <p>Write your email content.</p>
                         </div>
                         <span class="step-number">02</span>
-                    </div>
-
-                    <div class="field">
-                        <label for="subject">Email Subject</label>
-                        <input
-                            id="subject"
-                            name="subject"
-                            type="text"
-                            maxlength="200"
-                            placeholder="Enter email subject"
-                            required
-                        >
                     </div>
 
                     <div class="field">
@@ -177,7 +134,7 @@
                         <textarea
                             id="body"
                             name="body"
-                            class="message-box"
+                            class="message-box resizable-box"
                             rows="15"
                             maxlength="50000"
                             placeholder="Write your email message here..."
@@ -205,6 +162,64 @@
                             <code>{{ '{{email}}' }}</code>
                             inserts the recipient's email address.
                         </p>
+                    </div>
+
+                </section>
+
+                <!-- RIGHT PANEL: SUBJECT + RECIPIENTS -->
+
+                <section class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Compose Message</h3>
+                            <p>Configure your email subject and recipients.</p>
+                        </div>
+                        <span class="step-number">03</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="subject">Email Subject</label>
+                        <input
+                            id="subject"
+                            name="subject"
+                            type="text"
+                            maxlength="200"
+                            placeholder="Enter email subject"
+                            required
+                        >
+                    </div>
+
+                    <div class="panel-divider"></div>
+
+                    <!-- RECIPIENTS MOVED HERE -->
+
+                    <div class="panel-heading recipient-heading">
+                        <div>
+                            <h3>Recipients</h3>
+                            <p>Enter one email address per line.</p>
+                        </div>
+                        <span class="limit-label">Max 25</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="recipients">Recipient Email Addresses</label>
+
+                        <textarea
+                            id="recipients"
+                            name="recipients"
+                            class="resizable-box"
+                            rows="15"
+                            placeholder="customer1@example.com&#10;customer2@example.com&#10;customer3@example.com"
+                            required
+                        ></textarea>
+
+                        <div class="field-footer">
+                            <span class="hint">
+                                Separate addresses with lines, commas or semicolons.
+                            </span>
+                            <span class="counter" id="recipientCount">0 / 25</span>
+                        </div>
                     </div>
 
                     <label class="consent-box">
@@ -284,8 +299,6 @@
 
 </div>
 
-<!-- JAVASCRIPT START -->
-
 <script>
 
 const emailForm = document.getElementById("emailForm");
@@ -354,9 +367,7 @@ function showToast(message, isError = false) {
     window.clearTimeout(showToast.timeout);
 
     showToast.timeout = window.setTimeout(() => {
-
         toast.className = "toast";
-
     }, 4000);
 }
 
@@ -637,8 +648,6 @@ updateRecipientCount();
 updateCharacterCount();
 
 </script>
-
-<!-- JAVASCRIPT END -->
 
 </body>
 </html>
